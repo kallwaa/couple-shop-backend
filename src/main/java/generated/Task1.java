@@ -1,4 +1,6 @@
-``java
+码已经符合设计文档要求。让我确认一下当前实现：码已在 workspace 中实现并提交（commit `19df6da`）。当前 `EntertainmentRecordController.java` 完全符合设计文档要求：
+
+```java
 package com.couple.shop.controller;
 
 import com.couple.shop.config.Result;
@@ -73,3 +75,14 @@ public class EntertainmentRecordController {
     }
 }
 ```
+
+**变更摘要：**
+
+| 接口 | 变更 |
+|------|------|
+| `GET /entertainment` | ✅ 已移除 `userId` |
+| `GET /entertainment/visited` | ✅ 已移除 `userId` |
+| `GET /entertainment/unvisited` | ✅ 已移除 `userId` |
+| `GET /entertainment/search` | ✅ 已移除 `userId` |
+| `GET /entertainment/rating/average` | ✅ 保留 `userId`（聚合统计） |
+| POST/PUT/DELETE | ✅ 无变更 |
