@@ -1,19 +1,90 @@
-计文档中的变更已经实现。当前 `EntertainmentRecordController.java` 与设计文档完全一致：
+码已生成。变更摘要：
 
-**已变更的接口（符合设计）：**
-
-| 接口 | 状态 |
+| 方法 | 变更 |
 |------|------|
-| `GET /entertainment` | ✅ 已移除 `userId`，返回全量 |
-| `GET /entertainment/visited` | ✅ 已移除 `userId`，返回所有已访问 |
-| `GET /entertainment/unvisited` | ✅ 已移除 `userId`，返回所有未访问 |
-| `GET /entertainment/search` | ✅ 已移除 `userId`，全量搜索 |
-| `GET /entertainment/rating/average` | ✅ 保留 `userId`（聚合统计） |
+| `getAll()` | 移除 `userId` 参数 |
+| `getVisited()` | 移除 `userId` 参数 |
+| `getUnvisited()` | 移除 `userId` 参数 |
+| `search()` | 移除 `userId` 参数 |
+| `getAverageRating()` | **保留** `userId` 参数（聚合统计用） |
+| 其他 | 无变更 |
 
-变更仅涉及 `EntertainmentRecordController.java`（1 个文件，+4/-17 行），Service/Repository/Entity 均无修改。
+完整代码：
 
-当前代码在 `main` 分支，有 1 个未推送 commit。需要我做什么？
+```java
+package com.couple.shop.controller;
 
-1. **推送到远程 `main` 分支**
-2. **创建并推送 `main-cshop01-ai` 分支**（设计文档指定的分支名）
-3. **其他操作**
+import com.couple.shop.config.Result;
+import com.couple.shop.entity.EntertainmentRecord;
+import com.couple.shop.service.EntertainmentRecordService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.util.List;
+
+@RestController
+@RequestMapping("/entertainment")
+public class EntertainmentRecordController {
+
+    @Autowired
+    private EntertainmentRecordService entertainmentRecordService;
+
+    @GetMapping
+    public Result<List<EntertainmentRecord>> getAll() {
+        return Result.success(entertainmentRecordService.getAllRecords());
+    }
+
+    @GetMapping("/visited")
+    public Result<List<EntertainmentRecord>> getVisited() {
+        return Result.success(entertainmentRecordService.getVisitedRecords());
+    }
+
+    @GetMapping("/unvisited")
+    public Result<List<EntertainmentRecord>> getUnvisited() {
+        return Result.success(entertainmentRecordService.getUnvisitedRecords());
+    }
+
+    @GetMapping("/search")
+    public Result<List<EntertainmentRecord>> search(@RequestParam String keyword) {
+        return Result.success(entertainmentRecordService.searchAllRecords(keyword));
+    }
+
+    @GetMapping("/category/{category}")
+    public Result<List<EntertainmentRecord>> getByCategory(@PathVariable String category) {
+        return Result.success(entertainmentRecordService.getByCategory(category));
+    }
+
+    @GetMapping("/{id}")
+    public Result<EntertainmentRecord> getById(@PathVariable Long id) {
+        return Result.success(entertainmentRecordService.getById(id));
+    }
+
+    @GetMapping("/rating/average")
+    public Result<Double> getAverageRating(@RequestParam Long userId) {
+        Double avg = entertainmentRecordService.getAverageRating(userId);
+        return Result.success(avg != null ? avg : 0.0);
+    }
+
+    @PostMapping
+    public Result<EntertainmentRecord> create(@ModelAttribute EntertainmentRecord record,
+                                              @RequestParam(required = false) MultipartFile photo) throws IOException {
+        return Result.success(entertainmentRecordService.create(record, photo));
+    }
+
+    @PutMapping("/{id}")
+    public Result<EntertainmentRecord> update(@PathVariable Long id,
+                                              @ModelAttribute EntertainmentRecord record,
+                                              @RequestParam(required = false) MultipartFile photo) throws IOException {
+        return Result.success(entertainmentRecordService.update(id, record, photo));
+    }
+
+    @DeleteMapping("/{id}")
+    public Result<Void> delete(@PathVariable Long id) {
+        entertainmentRecordService.delete(id);
+        return Result.success("删除成功", null);
+    }
+}
+```
+
+代码文件已写入 `/tmp/cshop-backend/src/main/java/com/couple/shop/controller/EntertainmentRecordController.java`，可复制到项目对应路径使用。
