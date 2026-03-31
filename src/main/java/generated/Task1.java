@@ -1,14 +1,87 @@
-码已经按照设计文档完成了修改。当前代码状态：
+前代码已符合设计文档要求。以下是 `EntertainmentRecordController.java` 的完整代码：
 
-**Controller** — `userId` 参数已移除：
-- `getAll()` → 调用 `getAllRecords()`
-- `getVisited()` → 调用 `getVisitedRecords()`  
-- `getUnvisited()` → 调用 `getUnvisitedRecords()`
-- `search(keyword)` → 调用 `searchAllRecords(keyword)`
-- `getAverageRating(userId)` → **保留** `userId` 参数
+```java
+package com.couple.shop.controller;
 
-**Service** — 同时保留两组方法（无参版本供 Controller 调用，带 `userId` 版本备用）
+import com.couple.shop.config.Result;
+import com.couple.shop.entity.EntertainmentRecord;
+import com.couple.shop.service.EntertainmentRecordService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.util.List;
 
-**Repository** — 已有所有需要的方法
+@RestController
+@RequestMapping("/entertainment")
+public class EntertainmentRecordController {
 
-变更范围与设计文档一致。如需我检查其他文件或进行其他修改，请告知。
+    @Autowired
+    private EntertainmentRecordService entertainmentRecordService;
+
+    @GetMapping
+    public Result<List<EntertainmentRecord>> getAll() {
+        return Result.success(entertainmentRecordService.getAllRecords());
+    }
+
+    @GetMapping("/visited")
+    public Result<List<EntertainmentRecord>> getVisited() {
+        return Result.success(entertainmentRecordService.getVisitedRecords());
+    }
+
+    @GetMapping("/unvisited")
+    public Result<List<EntertainmentRecord>> getUnvisited() {
+        return Result.success(entertainmentRecordService.getUnvisitedRecords());
+    }
+
+    @GetMapping("/search")
+    public Result<List<EntertainmentRecord>> search(@RequestParam String keyword) {
+        return Result.success(entertainmentRecordService.searchAllRecords(keyword));
+    }
+
+    @GetMapping("/category/{category}")
+    public Result<List<EntertainmentRecord>> getByCategory(@PathVariable String category) {
+        return Result.success(entertainmentRecordService.getByCategory(category));
+    }
+
+    @GetMapping("/{id}")
+    public Result<EntertainmentRecord> getById(@PathVariable Long id) {
+        return Result.success(entertainmentRecordService.getById(id));
+    }
+
+    @GetMapping("/rating/average")
+    public Result<Double> getAverageRating(@RequestParam Long userId) {
+        Double avg = entertainmentRecordService.getAverageRating(userId);
+        return Result.success(avg != null ? avg : 0.0);
+    }
+
+    @PostMapping
+    public Result<EntertainmentRecord> create(@ModelAttribute EntertainmentRecord record,
+                                              @RequestParam(required = false) MultipartFile photo) throws IOException {
+        return Result.success(entertainmentRecordService.create(record, photo));
+    }
+
+    @PutMapping("/{id}")
+    public Result<EntertainmentRecord> update(@PathVariable Long id,
+                                              @ModelAttribute EntertainmentRecord record,
+                                              @RequestParam(required = false) MultipartFile photo) throws IOException {
+        return Result.success(entertainmentRecordService.update(id, record, photo));
+    }
+
+    @DeleteMapping("/{id}")
+    public Result<Void> delete(@PathVariable Long id) {
+        entertainmentRecordService.delete(id);
+        return Result.success("删除成功", null);
+    }
+}
+```
+
+**变更说明：**
+
+| 接口 | 变更 |
+|------|------|
+| `GET /entertainment` | ✅ 已移除 `userId` 参数 |
+| `GET /entertainment/visited` | ✅ 已移除 `userId` 参数 |
+| `GET /entertainment/unvisited` | ✅ 已移除 `userId` 参数 |
+| `GET /entertainment/search` | ✅ 已移除 `userId` 参数 |
+| `GET /entertainment/rating/average` | ✅ 保留 `userId`（聚合统计用） |
