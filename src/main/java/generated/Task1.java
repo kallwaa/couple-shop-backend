@@ -1,20 +1,75 @@
-码已经按照设计文档 `cshop01-设计文档.md` 修改完成。
+``java
+package com.couple.shop.controller;
 
-**当前状态确认：**
+import com.couple.shop.config.Result;
+import com.couple.shop.entity.EntertainmentRecord;
+import com.couple.shop.service.EntertainmentRecordService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.util.List;
 
-| 接口 | 现状 | 符合设计 |
-|------|------|----------|
-| `GET /entertainment` | 无 userId 参数，返回全量 | ✓ |
-| `GET /entertainment/visited` | 无 userId 参数，返回全量已访问 | ✓ |
-| `GET /entertainment/unvisited` | 无 userId 参数，返回全量未访问 | ✓ |
-| `GET /entertainment/search` | 无 userId 参数，全量搜索 | ✓ |
-| `GET /entertainment/rating/average` | 保留 userId 参数 | ✓ |
-| `POST/PUT/DELETE` | 行为不变 | ✓ |
+@RestController
+@RequestMapping("/entertainment")
+public class EntertainmentRecordController {
 
-**已变更的文件：**
+    @Autowired
+    private EntertainmentRecordService entertainmentRecordService;
 
-1. `EntertainmentRecordController.java` — 已移除 userId 查询参数
-2. `EntertainmentRecordService.java` — 保留无参方法，同时保留有参方法供其他调用方使用
-3. `EntertainmentRecordRepository.java` — 新增 `findAllByOrderByCreatedAtDesc()`、`findByIsVisitedOrderByVisitedAtDesc()`、`findByIsVisitedOrderByCreatedAtDesc()`、`searchAllByKeyword()` 等无 userId 筛选的方法
+    @GetMapping
+    public Result<List<EntertainmentRecord>> getAll() {
+        return Result.success(entertainmentRecordService.getAllRecords());
+    }
 
-代码已是最新状态，无需再次生成。
+    @GetMapping("/visited")
+    public Result<List<EntertainmentRecord>> getVisited() {
+        return Result.success(entertainmentRecordService.getVisitedRecords());
+    }
+
+    @GetMapping("/unvisited")
+    public Result<List<EntertainmentRecord>> getUnvisited() {
+        return Result.success(entertainmentRecordService.getUnvisitedRecords());
+    }
+
+    @GetMapping("/search")
+    public Result<List<EntertainmentRecord>> search(@RequestParam String keyword) {
+        return Result.success(entertainmentRecordService.searchAllRecords(keyword));
+    }
+
+    @GetMapping("/category/{category}")
+    public Result<List<EntertainmentRecord>> getByCategory(@PathVariable String category) {
+        return Result.success(entertainmentRecordService.getByCategory(category));
+    }
+
+    @GetMapping("/{id}")
+    public Result<EntertainmentRecord> getById(@PathVariable Long id) {
+        return Result.success(entertainmentRecordService.getById(id));
+    }
+
+    @GetMapping("/rating/average")
+    public Result<Double> getAverageRating(@RequestParam Long userId) {
+        Double avg = entertainmentRecordService.getAverageRating(userId);
+        return Result.success(avg != null ? avg : 0.0);
+    }
+
+    @PostMapping
+    public Result<EntertainmentRecord> create(@ModelAttribute EntertainmentRecord record,
+                                              @RequestParam(required = false) MultipartFile photo) throws IOException {
+        return Result.success(entertainmentRecordService.create(record, photo));
+    }
+
+    @PutMapping("/{id}")
+    public Result<EntertainmentRecord> update(@PathVariable Long id,
+                                              @ModelAttribute EntertainmentRecord record,
+                                              @RequestParam(required = false) MultipartFile photo) throws IOException {
+        return Result.success(entertainmentRecordService.update(id, record, photo));
+    }
+
+    @DeleteMapping("/{id}")
+    public Result<Void> delete(@PathVariable Long id) {
+        entertainmentRecordService.delete(id);
+        return Result.success("删除成功", null);
+    }
+}
+```
