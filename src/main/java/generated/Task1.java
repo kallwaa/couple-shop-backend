@@ -1,88 +1,18 @@
-码已经符合设计文档要求。让我确认一下当前实现：码已在 workspace 中实现并提交（commit `19df6da`）。当前 `EntertainmentRecordController.java` 完全符合设计文档要求：
+码已符合设计文档要求。当前实现已按设计文档完成修改：
 
-```java
-package com.couple.shop.controller;
+**EntertainmentRecordController.java** - 已移除 `userId` 参数：
+- `getAll()` → 直接调用 `entertainmentRecordService.getAllRecords()`
+- `getVisited()` → 直接调用 `entertainmentRecordService.getVisitedRecords()`
+- `getUnvisited()` → 直接调用 `entertainmentRecordService.getUnvisitedRecords()`
+- `search(keyword)` → 直接调用 `entertainmentRecordService.searchAllRecords(keyword)`
+- `getAverageRating(userId)` → **保留** `userId` 参数（聚合统计需要）
 
-import com.couple.shop.config.Result;
-import com.couple.shop.entity.EntertainmentRecord;
-import com.couple.shop.service.EntertainmentRecordService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import java.io.IOException;
-import java.util.List;
+**EntertainmentRecordService.java** - 保留无参方法供 Controller 调用：
+- `getAllRecords()` → `findAllByOrderByCreatedAtDesc()`
+- `getVisitedRecords()` → `findByIsVisitedOrderByVisitedAtDesc(true)`
+- `getUnvisitedRecords()` → `findByIsVisitedOrderByCreatedAtDesc(false)`
+- `searchAllRecords(keyword)` → `searchAllByKeyword(keyword)`
 
-@RestController
-@RequestMapping("/entertainment")
-public class EntertainmentRecordController {
+**EntertainmentRecordRepository.java** - 保留所有方法（含 userId 筛选的方法保留备用）
 
-    @Autowired
-    private EntertainmentRecordService entertainmentRecordService;
-
-    @GetMapping
-    public Result<List<EntertainmentRecord>> getAll() {
-        return Result.success(entertainmentRecordService.getAllRecords());
-    }
-
-    @GetMapping("/visited")
-    public Result<List<EntertainmentRecord>> getVisited() {
-        return Result.success(entertainmentRecordService.getVisitedRecords());
-    }
-
-    @GetMapping("/unvisited")
-    public Result<List<EntertainmentRecord>> getUnvisited() {
-        return Result.success(entertainmentRecordService.getUnvisitedRecords());
-    }
-
-    @GetMapping("/search")
-    public Result<List<EntertainmentRecord>> search(@RequestParam String keyword) {
-        return Result.success(entertainmentRecordService.searchAllRecords(keyword));
-    }
-
-    @GetMapping("/category/{category}")
-    public Result<List<EntertainmentRecord>> getByCategory(@PathVariable String category) {
-        return Result.success(entertainmentRecordService.getByCategory(category));
-    }
-
-    @GetMapping("/{id}")
-    public Result<EntertainmentRecord> getById(@PathVariable Long id) {
-        return Result.success(entertainmentRecordService.getById(id));
-    }
-
-    @GetMapping("/rating/average")
-    public Result<Double> getAverageRating(@RequestParam Long userId) {
-        Double avg = entertainmentRecordService.getAverageRating(userId);
-        return Result.success(avg != null ? avg : 0.0);
-    }
-
-    @PostMapping
-    public Result<EntertainmentRecord> create(@ModelAttribute EntertainmentRecord record,
-                                              @RequestParam(required = false) MultipartFile photo) throws IOException {
-        return Result.success(entertainmentRecordService.create(record, photo));
-    }
-
-    @PutMapping("/{id}")
-    public Result<EntertainmentRecord> update(@PathVariable Long id,
-                                              @ModelAttribute EntertainmentRecord record,
-                                              @RequestParam(required = false) MultipartFile photo) throws IOException {
-        return Result.success(entertainmentRecordService.update(id, record, photo));
-    }
-
-    @DeleteMapping("/{id}")
-    public Result<Void> delete(@PathVariable Long id) {
-        entertainmentRecordService.delete(id);
-        return Result.success("删除成功", null);
-    }
-}
-```
-
-**变更摘要：**
-
-| 接口 | 变更 |
-|------|------|
-| `GET /entertainment` | ✅ 已移除 `userId` |
-| `GET /entertainment/visited` | ✅ 已移除 `userId` |
-| `GET /entertainment/unvisited` | ✅ 已移除 `userId` |
-| `GET /entertainment/search` | ✅ 已移除 `userId` |
-| `GET /entertainment/rating/average` | ✅ 保留 `userId`（聚合统计） |
-| POST/PUT/DELETE | ✅ 无变更 |
+代码已是最新状态，无需额外修改。
