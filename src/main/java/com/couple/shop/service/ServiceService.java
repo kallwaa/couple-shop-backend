@@ -1,5 +1,6 @@
 package com.couple.shop.service;
 
+import com.couple.shop.dto.ServiceStatsVO;
 import com.couple.shop.entity.ServiceEntity;
 import com.couple.shop.repository.ServiceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,5 +77,12 @@ public class ServiceService {
 
     public void delete(Long id) {
         serviceRepository.deleteById(id);
+    }
+
+    public ServiceStatsVO getServiceStatsByGender() {
+        Long total = serviceRepository.countTotal();
+        Long boyfriendCount = serviceRepository.countByBoyfriend();
+        Long girlfriendCount = serviceRepository.countByGirlfriend();
+        return new ServiceStatsVO(total, boyfriendCount, girlfriendCount);
     }
 }
