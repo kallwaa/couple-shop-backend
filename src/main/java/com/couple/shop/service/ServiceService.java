@@ -1,16 +1,23 @@
 package com.couple.shop.service;
 
 import com.couple.shop.entity.ServiceEntity;
+import com.couple.shop.entity.User;
 import com.couple.shop.repository.ServiceRepository;
+import com.couple.shop.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ServiceService {
 
     @Autowired
     private ServiceRepository serviceRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     public List<ServiceEntity> getAll() {
         return serviceRepository.findAllByOrderByCreatedAtDesc();
@@ -76,5 +83,30 @@ public class ServiceService {
 
     public void delete(Long id) {
         serviceRepository.deleteById(id);
+    }
+
+    public Map<String, Object> getServiceCountSummary() {
+        List<ServiceEntity> allServices = serviceRepository.findAll();
+        int totalCount = allServices.size();
+        int boyfriendCount = 0;
+        int girlfriendCount = 0;
+
+        for (ServiceEntity service : allServices) {
+            User publisher = userRepository.findById(service.getPublisherId()).orElse(null);
+            if (publisher != null) {
+                String gender = publisher.getGender();
+                if ("male".equalsIgnoreCase(gender) || "男朋友".equals(gender)) {
+                    boyfriendCount++;
+                } else if ("female".equalsIgnoreCase(gender) || "女朋友".equals(gender)) {
+                    girlfriendCount++;
+                }
+            }
+        }
+
+        Map<String, Object> summary = new HashMap<>();
+        summary.put("totalCount", totalCount);
+        summary.put("boyfriendCount", boyfriendCount);
+        summary.put("girlfriendCount", girlfriendCount);
+        return summary;
     }
 }

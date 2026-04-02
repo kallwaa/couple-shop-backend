@@ -6,6 +6,7 @@ import com.couple.shop.service.ServiceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/services")
@@ -42,6 +43,11 @@ public class ServiceController {
     @GetMapping("/wonderful-kitchen")
     public Result<List<ServiceEntity>> getWonderfulKitchen() {
         return Result.success(serviceService.getWonderfulKitchen());
+    }
+
+    @GetMapping("/count-summary")
+    public Result<Map<String, Object>> getServiceCountSummary() {
+        return Result.success(serviceService.getServiceCountSummary());
     }
 
     @GetMapping("/{id}")
