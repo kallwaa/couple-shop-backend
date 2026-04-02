@@ -1,6 +1,6 @@
-据代码，设计文档中提到的 `GET /services/count` 接口**已经存在**：
+码已经实现了。让我确认一下当前分支状态：码已写好但还未提交到分支。改动内容：
 
-**ServiceController.java** (第55-57行):
+**ServiceController.java** 新增：
 ```java
 @GetMapping("/count")
 public Result<Long> count() {
@@ -8,11 +8,11 @@ public Result<Long> count() {
 }
 ```
 
-**ServiceService.java** (第68-70行):
+**ServiceService.java** 新增：
 ```java
 public Long countServices() {
     return serviceRepository.count();
 }
 ```
 
-该接口已完整实现，无需额外生成代码。
+需要我帮你提交到 `main-cshop2-ai` 分支吗？
