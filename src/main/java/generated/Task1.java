@@ -1,10 +1,26 @@
-ow I have all the context. Let me generate the code:证一下最终代码：成，变更汇总：
+shop05 的代码**已经生成完毕**，在 `main-cshop05-ai` 分支上已全部实现：
 
-| 文件 | 变更 |
-|------|------|
-| `dto/ServiceCountDTO.java` | **新建** — 含 `all`、`onShelf`、`pending`、`wonderfulKitchen`（手写 getter/setter） |
-| `repository/ServiceRepository.java` | 新增 3 个 count 方法：`countByIsOnShelf`、`countByStatus`、`countByIsWonderfulKitchen` |
-| `service/ServiceService.java` | 新增 `countServices()` 方法 |
-| `controller/ServiceController.java` | 新增 `GET /services/count` 端点 |
+| 文件 | 状态 | 路径 |
+|------|------|------|
+| `ServiceCountDTO` | ✅ 已存在 | `src/main/java/com/couple/shop/dto/ServiceCountDTO.java` |
+| `ServiceRepository` | ✅ 已有 count 方法 | `src/main/java/com/couple/shop/repository/ServiceRepository.java` |
+| `ServiceService` | ✅ 已有 `countServices()` | `src/main/java/com/couple/shop/service/ServiceService.java` |
+| `ServiceController` | ✅ 已有 `GET /services/count` | `src/main/java/com/couple/shop/controller/ServiceController.java` |
 
-接口：`GET /services/count` → `{ "code": 200, "message": "success", "data": { "all": N, "onShelf": N, "pending": N, "wonderfulKitchen": N } }`
+**接口**：`GET /services/count`
+
+**响应**：
+```json
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    "all": 25,
+    "onShelf": 18,
+    "pending": 3,
+    "wonderfulKitchen": 5
+  }
+}
+```
+
+代码已完整，无需重复生成。
