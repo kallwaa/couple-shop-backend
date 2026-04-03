@@ -1,25 +1,58 @@
-shop05 功能代码**已全部实现**，无需重复生成：
+``java
+// ServiceCountDTO.java
+package com.couple.shop.dto;
 
-| 文件 | 状态 | 说明 |
-|------|------|------|
-| `ServiceCountDTO.java` | ✅ 已存在 | DTO，含 all/onShelf/pending/wonderfulKitchen 四个字段 |
-| `ServiceRepository.java` | ✅ 已实现 | `countByIsOnShelf()`、`countByStatus()`、`countByIsWonderfulKitchen()` |
-| `ServiceService.java` | ✅ 已实现 | `countServices()` 组合统计 |
-| `ServiceController.java` | ✅ 已实现 | `GET /services/count` → `Result<ServiceCountDTO>` |
+public class ServiceCountDTO {
+    private Long all;
+    private Long onShelf;
+    private Long pending;
+    private Long wonderfulKitchen;
 
-**接口已就绪**：`GET /services/count`，返回：
-
-```json
-{
-  "code": 200,
-  "msg": "success",
-  "data": {
-    "all": 25,
-    "onShelf": 18,
-    "pending": 3,
-    "wonderfulKitchen": 5
-  }
+    public Long getAll() { return all; }
+    public void setAll(Long all) { this.all = all; }
+    public Long getOnShelf() { return onShelf; }
+    public void setOnShelf(Long onShelf) { this.onShelf = onShelf; }
+    public Long getPending() { return pending; }
+    public void setPending(Long pending) { this.pending = pending; }
+    public Long getWonderfulKitchen() { return wonderfulKitchen; }
+    public void setWonderfulKitchen(Long wonderfulKitchen) { this.wonderfulKitchen = wonderfulKitchen; }
 }
 ```
 
-⚠️ 但设计文档中 **标题、优先级、验收标准** 仍为空白，请人工补充。
+```java
+// ServiceRepository.java (新增方法)
+public interface ServiceRepository extends JpaRepository<ServiceEntity, Long> {
+    List<ServiceEntity> findByPublisherId(Long publisherId);
+    List<ServiceEntity> findByReviewerIdAndStatus(Long reviewerId, String status);
+    List<ServiceEntity> findByStatus(String status);
+    List<ServiceEntity> findByStatusAndPublisherId(String status, Long publisherId);
+    List<ServiceEntity> findAllByOrderByCreatedAtDesc();
+    List<ServiceEntity> findByIsOnShelfTrue();
+    List<ServiceEntity> findByIsWonderfulKitchenTrueAndIsOnShelfTrue();
+
+    // 新增统计方法
+    long countByIsOnShelf(boolean isOnShelf);
+    long countByStatus(String status);
+    long countByIsWonderfulKitchen(boolean isWonderfulKitchen);
+}
+```
+
+```java
+// ServiceService.java (新增方法)
+public ServiceCountDTO countServices() {
+    ServiceCountDTO dto = new ServiceCountDTO();
+    dto.setAll(serviceRepository.count());
+    dto.setOnShelf(serviceRepository.countByIsOnShelf(true));
+    dto.setPending(serviceRepository.countByStatus("pending"));
+    dto.setWonderfulKitchen(serviceRepository.countByIsWonderfulKitchen(true));
+    return dto;
+}
+```
+
+```java
+// ServiceController.java (新增端点)
+@GetMapping("/count")
+public Result<ServiceCountDTO> countServices() {
+    return Result.success(serviceService.countServices());
+}
+```
