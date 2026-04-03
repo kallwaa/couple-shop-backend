@@ -3,21 +3,17 @@
  * 任务: cshop06
  * 分支: main-cshop06-ai
  * 生成文件数: 0
- * 生成时间: 2026-04-03T11:01:46.578029598
+ * 生成时间: 2026-04-03T11:04:16.722183058
  */
 
 // === AI 原始输出 ===
-据现有代码分析，`/services/count` 接口和 `ServiceCountDTO` 已经实现。但设计文档要求返回 `Result<Long>`（简单整数），而现有实现返回的是 `Result<ServiceCountDTO>`（详细分类计数）。
 
-按照设计文档，我将新增一个返回简单整数的接口 `/services/total-count`：``json
-{
   "files": [
     {
       "path": "com/couple/shop/controller/ServiceController.java",
       "content": "package com.couple.shop.controller;\
 \
 import com.couple.shop.config.Result;\
-import com.couple.shop.dto.ServiceCountDTO;\
 import com.couple.shop.entity.ServiceEntity;\
 import com.couple.shop.service.ServiceService;\
 import org.springframework.beans.factory.annotation.Autowired;\
@@ -34,6 +30,11 @@ public class ServiceController {\
     @GetMapping\
     public Result<List<ServiceEntity>> getAll() {\
         return Result.success(serviceService.getAll());\
+    }\
+\
+    @GetMapping(\"/count\")\
+    public Result<Long> count() {\
+        return Result.success(serviceService.count());\
     }\
 \
     @GetMapping(\"/publisher/{publisherId}\")\
@@ -99,16 +100,6 @@ public class ServiceController {\
         serviceService.delete(id);\
         return Result.success(\"删除成功\", null);\
     }\
-\
-    @GetMapping(\"/count\")\
-    public Result<ServiceCountDTO> countServices() {\
-        return Result.success(serviceService.countServices());\
-    }\
-\
-    @GetMapping(\"/total-count\")\
-    public Result<Long> count() {\
-        return Result.success(serviceService.countTotal());\
-    }\
 }\
 "
     },
@@ -116,7 +107,6 @@ public class ServiceController {\
       "path": "com/couple/shop/service/ServiceService.java",
       "content": "package com.couple.shop.service;\
 \
-import com.couple.shop.dto.ServiceCountDTO;\
 import com.couple.shop.entity.ServiceEntity;\
 import com.couple.shop.repository.ServiceRepository;\
 import org.springframework.beans.factory.annotation.Autowired;\
@@ -131,6 +121,10 @@ public class ServiceService {\
 \
     public List<ServiceEntity> getAll() {\
         return serviceRepository.findAllByOrderByCreatedAtDesc();\
+    }\
+\
+    public long count() {\
+        return serviceRepository.count();\
     }\
 \
     public List<ServiceEntity> getByPublisher(Long publisherId) {\
@@ -194,22 +188,8 @@ public class ServiceService {\
     public void delete(Long id) {\
         serviceRepository.deleteById(id);\
     }\
-\
-    public ServiceCountDTO countServices() {\
-        ServiceCountDTO dto = new ServiceCountDTO();\
-        dto.setAll(serviceRepository.count());\
-        dto.setOnShelf(serviceRepository.countByIsOnShelf(true));\
-        dto.setPending(serviceRepository.countByStatus(\"pending\"));\
-        dto.setWonderfulKitchen(serviceRepository.countByIsWonderfulKitchen(true));\
-        return dto;\
-    }\
-\
-    public long countTotal() {\
-        return serviceRepository.count();\
-    }\
 }\
 "
     }
   ]
 }
-```
