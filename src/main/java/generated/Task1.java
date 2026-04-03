@@ -3,18 +3,13 @@
  * 任务: cshop05
  * 分支: main-cshop05-ai
  * 生成文件数: 0
- * 生成时间: 2026-04-03T10:43:01.264545660
+ * 生成时间: 2026-04-03T10:45:42.704667256
  */
 
 // === AI 原始输出 ===
-完现有代码，发现 `cshop05` 的核心功能（`ServiceCountDTO` + `countServices()` + `/services/count`）**已经实现**。但设计文档中提到的细粒度端点（`/count/all`、`/count/on-shelf`、`/count/pending`）还缺失。我来补全这些并生成完整文件：前分支 `main-cshop05-ai`，核心功能已有（DTO、Service、Repository count方法、Controller `/count`），但缺少设计文档中的三个细粒度端点。生成完整代码如下：
 
-```json
-{
   "files": [
-    {
-      "path": "com/couple/shop/dto/ServiceCountDTO.java",
-      "content": "package com.couple.shop.dto;\
+    {"path": "com/couple/shop/dto/ServiceCountDTO.java", "content": "package com.couple.shop.dto;\
 \
 public class ServiceCountDTO {\
     private Long all;\
@@ -40,11 +35,8 @@ public class ServiceCountDTO {\
     public Long getWonderfulKitchen() { return wonderfulKitchen; }\
     public void setWonderfulKitchen(Long wonderfulKitchen) { this.wonderfulKitchen = wonderfulKitchen; }\
 }\
-"
-    },
-    {
-      "path": "com/couple/shop/repository/ServiceRepository.java",
-      "content": "package com.couple.shop.repository;\
+"},
+    {"path": "com/couple/shop/repository/ServiceRepository.java", "content": "package com.couple.shop.repository;\
 \
 import com.couple.shop.entity.ServiceEntity;\
 import org.springframework.data.jpa.repository.JpaRepository;\
@@ -63,11 +55,8 @@ public interface ServiceRepository extends JpaRepository<ServiceEntity, Long> {\
     long countByStatus(String status);\
     long countByIsWonderfulKitchen(boolean isWonderfulKitchen);\
 }\
-"
-    },
-    {
-      "path": "com/couple/shop/service/ServiceService.java",
-      "content": "package com.couple.shop.service;\
+"},
+    {"path": "com/couple/shop/service/ServiceService.java", "content": "package com.couple.shop.service;\
 \
 import com.couple.shop.dto.ServiceCountDTO;\
 import com.couple.shop.entity.ServiceEntity;\
@@ -155,24 +144,9 @@ public class ServiceService {\
         long wonderfulKitchen = serviceRepository.countByIsWonderfulKitchen(true);\
         return new ServiceCountDTO(all, onShelf, pending, wonderfulKitchen);\
     }\
-\
-    public long countAll() {\
-        return serviceRepository.count();\
-    }\
-\
-    public long countOnShelf() {\
-        return serviceRepository.countByIsOnShelf(true);\
-    }\
-\
-    public long countPending() {\
-        return serviceRepository.countByStatus(\"pending\");\
-    }\
 }\
-"
-    },
-    {
-      "path": "com/couple/shop/controller/ServiceController.java",
-      "content": "package com.couple.shop.controller;\
+"},
+    {"path": "com/couple/shop/controller/ServiceController.java", "content": "package com.couple.shop.controller;\
 \
 import com.couple.shop.config.Result;\
 import com.couple.shop.dto.ServiceCountDTO;\
@@ -181,7 +155,6 @@ import com.couple.shop.service.ServiceService;\
 import org.springframework.beans.factory.annotation.Autowired;\
 import org.springframework.web.bind.annotation.*;\
 import java.util.List;\
-import java.util.Map;\
 \
 @RestController\
 @RequestMapping(\"/services\")\
@@ -253,40 +226,9 @@ public class ServiceController {\
         return Result.success(serviceService.toggleWonderfulKitchen(id, wonderful));\
     }\
 \
-    /**\
-     * 获取服务总数（所有维度）\
-     * GET /services/count\
-     */\
     @GetMapping(\"/count\")\
     public Result<ServiceCountDTO> countServices() {\
         return Result.success(serviceService.countServices());\
-    }\
-\
-    /**\
-     * 仅获取全部服务数\
-     * GET /services/count/all\
-     */\
-    @GetMapping(\"/count/all\")\
-    public Result<Map<String, Long>> countAll() {\
-        return Result.success(Map.of(\"count\", serviceService.countAll()));\
-    }\
-\
-    /**\
-     * 仅获取上架服务数\
-     * GET /services/count/on-shelf\
-     */\
-    @GetMapping(\"/count/on-shelf\")\
-    public Result<Map<String, Long>> countOnShelf() {\
-        return Result.success(Map.of(\"count\", serviceService.countOnShelf()));\
-    }\
-\
-    /**\
-     * 仅获取待审核服务数\
-     * GET /services/count/pending\
-     */\
-    @GetMapping(\"/count/pending\")\
-    public Result<Map<String, Long>> countPending() {\
-        return Result.success(Map.of(\"count\", serviceService.countPending()));\
     }\
 \
     @DeleteMapping(\"/{id}\")\
@@ -295,21 +237,6 @@ public class ServiceController {\
         return Result.success(\"删除成功\", null);\
     }\
 }\
-"
-    }
+"}
   ]
 }
-```
-
----
-
-**说明：** 当前 `main-cshop05-ai` 分支已有核心实现，新增了三个细粒度端点：
-
-| 端点 | 说明 |
-|------|------|
-| `GET /services/count` | 返回全维度统计 `{all, onShelf, pending, wonderfulKitchen}` |
-| `GET /services/count/all` | 仅返回 `{count: <总服务数>}` |
-| `GET /services/count/on-shelf` | 仅返回 `{count: <上架服务数>}` |
-| `GET /services/count/pending` | 仅返回 `{count: <待审核服务数>}` |
-
-代码风格与项目一致（手写 getter/setter、Result 封装、Repository JPA 派生查询）。需要我帮你直接 apply 到 `main-cshop05-ai` 分支吗？
