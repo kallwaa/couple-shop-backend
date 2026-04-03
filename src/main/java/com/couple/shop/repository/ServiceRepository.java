@@ -12,4 +12,8 @@ public interface ServiceRepository extends JpaRepository<ServiceEntity, Long> {
     List<ServiceEntity> findAllByOrderByCreatedAtDesc();
     List<ServiceEntity> findByIsOnShelfTrue();
     List<ServiceEntity> findByIsWonderfulKitchenTrueAndIsOnShelfTrue();
+
+    long countByIsOnShelf(boolean isOnShelf);
+    long countByStatus(String status);
+    long countByIsWonderfulKitchen(boolean isWonderfulKitchen);
 }

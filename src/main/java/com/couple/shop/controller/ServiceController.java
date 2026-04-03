@@ -1,6 +1,7 @@
 package com.couple.shop.controller;
 
 import com.couple.shop.config.Result;
+import com.couple.shop.dto.ServiceCountDTO;
 import com.couple.shop.entity.ServiceEntity;
 import com.couple.shop.service.ServiceService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -75,6 +76,11 @@ public class ServiceController {
     @PutMapping("/{id}/wonderful-kitchen")
     public Result<ServiceEntity> toggleWonderfulKitchen(@PathVariable Long id, @RequestParam boolean wonderful) {
         return Result.success(serviceService.toggleWonderfulKitchen(id, wonderful));
+    }
+
+    @GetMapping("/count")
+    public Result<ServiceCountDTO> countServices() {
+        return Result.success(serviceService.countServices());
     }
 
     @DeleteMapping("/{id}")

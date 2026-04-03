@@ -1,5 +1,6 @@
 package com.couple.shop.service;
 
+import com.couple.shop.dto.ServiceCountDTO;
 import com.couple.shop.entity.ServiceEntity;
 import com.couple.shop.repository.ServiceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,5 +77,13 @@ public class ServiceService {
 
     public void delete(Long id) {
         serviceRepository.deleteById(id);
+    }
+
+    public ServiceCountDTO countServices() {
+        long all = serviceRepository.count();
+        long onShelf = serviceRepository.countByIsOnShelf(true);
+        long pending = serviceRepository.countByStatus("pending");
+        long wonderfulKitchen = serviceRepository.countByIsWonderfulKitchen(true);
+        return new ServiceCountDTO(all, onShelf, pending, wonderfulKitchen);
     }
 }
